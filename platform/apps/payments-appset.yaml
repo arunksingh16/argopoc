@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: payments-api
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - { env: dev }
+          - { env: prod }
+  template:
+    metadata:
+      name: 'payments-api-{{.env}}'
+    spec:
+      project: payments
+      source:
+        repoURL: https://github.com/arunksingh16/argopoc.git
+        targetRevision: HEAD
+        path: 'apps/payments-api/overlays/{{.env}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'payments-{{.env}}'
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }

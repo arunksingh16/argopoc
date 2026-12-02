@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenants
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/arunksingh16/argopoc.git
+        revision: HEAD
+        files:
+          - path: "tenants/*.yaml"
+  template:
+    metadata:
+      name: 'tenant-{{.name}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/arunksingh16/argopoc.git
+        targetRevision: HEAD
+        path: platform/tenant-chart
+        helm:
+          values: |
+            name: {{.name}}
+            team: {{.team}}
+            envs: {{ toJson .envs }}
+            quota: {{ toJson .quota }}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: argocd
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }

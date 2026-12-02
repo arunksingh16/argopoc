@@ -1,0 +1,8 @@
+name: example
+team: example-devs
+envs: [dev]
+quota:
+  cpu: "2"
+  memory: 4Gi
+# true denies all syncs of <name>-api-prod (change freeze)
+freeze: false

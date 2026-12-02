@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: {{ .Values.name }}
+  namespace: argocd
+spec:
+  description: Tenant {{ .Values.name }}
+  sourceRepos: [ "https://github.com/arunksingh16/argopoc.git" ]
+  destinations:
+  {{- range .Values.envs }}
+  - { server: "https://kubernetes.default.svc", namespace: {{ $.Values.name }}-{{ . }} }
+  {{- end }}
+  clusterResourceWhitelist: []
+  # platform owns the baseline
+  namespaceResourceBlacklist:
+  - { group: "", kind: ResourceQuota }
+  - { group: "", kind: LimitRange }
+  - { group: networking.k8s.io, kind: NetworkPolicy }
+  {{- if .Values.freeze }}
+  syncWindows:
+  - kind: deny
+    schedule: "0 0 * * *"
+    duration: 24h
+    applications: [ "{{ .Values.name }}-api-prod" ]
+    manualSync: false
+  {{- end }}

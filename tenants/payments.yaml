@@ -1,0 +1,7 @@
+name: payments
+team: payments-devs
+isolation: strict
+envs: [dev, prod]
+quota:
+  cpu: "4"
+  memory: 8Gi

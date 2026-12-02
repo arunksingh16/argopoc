@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://argoproj.github.io/argo-helm
+    chart: argo-cd
+    targetRevision: 10.20.4
+    helm:
+      valuesObject:
+        configs:
+          cm:
+            timeout.reconciliation: 60s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  # prune stays off so a bad commit can never make Argo delete itself
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
